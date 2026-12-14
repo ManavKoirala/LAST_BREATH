@@ -1,39 +1,47 @@
 # Architecture
 
-## Existing game inspection
+## Repository layout
 
-The supplied file contains the entire browser game: Three.js scene and terrain generation, instanced objects, collision lists, player state and input, resource inventory, crafting, restoration, wildlife, mission state, HUD/panels, map, atmosphere and localStorage save/load. It uses CDN hosted Three.js r128 and no build system. The original source is preserved at the repository root as `last-breath-3d.original.html`.
+- `frontend/` contains the Vite app, Three.js game, React UI, styles, and game assets. `frontend/index.html` owns the world and game loop; `frontend/src/game-ui.jsx` mounts the UI.
+- `backend/` contains an optional FastAPI game API, Pydantic schemas, SQLAlchemy models, and database configuration.
+- `ai-service/` contains the optional local inference API, synthetic-data training/export script, ONNX model, metrics, and tests. It is deliberately separate from the hosted frontend and regular game backend.
+- `docs/archive/` preserves the supplied original HTML prototype and the previous legacy static server source. Local phase backups are preserved under the Git-ignored `backups/` directory.
+- No separate database folder is needed: database models are in `backend/app/models.py`; the browser game uses localStorage for its primary save path.
 
-The player controller is the sole writer of the player position. Animation adjusts limb rotations and does not translate the character. The world update is driven by one `requestAnimationFrame` loop and one clamped delta timestep. Movement is camera-relative and normalizes diagonal input.
+## Frontend and game/UI bridge
 
-## Stabilization changes
+The Three.js r128 scene and gameplay remain in `frontend/index.html`: terrain generation, instanced props and vegetation, collision lists, player state/input, inventory, crafting, restoration, wildlife, missions, map, atmosphere, and save/load. Vite builds the React 19 interface from `frontend/src/game-ui.jsx`, with Tailwind CSS and Radix UI primitives. `window.LBGame` exposes game snapshots/actions; `window.LBUI` exposes UI refresh, panels, progress, notifications, and save status. The React layer does not replace the Three.js game loop.
 
-- Clear keys and velocity when opening a panel, losing focus, or switching away from the tab.
-- Pause on browser blur/hidden state so held input cannot resume unexpectedly.
-- Make jump edge-triggered and require a release before another jump.
-- Clamp update delta to 50 ms to limit tab-return movement spikes.
-- Request pointer lock without also using the first capture click as a tool action.
-- Align initial player facing with camera-relative forward movement; support either Shift key.
-- Add an F3 diagnostic panel for active keys, velocity, position, grounded state, movement state and timestep.
+The Vite plugin emits the local GLTFLoader and astronaut GLB into the build. Three.js r128 and Google Fonts remain CDN resources. No project secrets are embedded in frontend configuration.
 
-## Data flow
+## Player and world update
 
-The client uses localStorage as its always-available save path and optionally sends the same save object to FastAPI. Guest identifiers are generated in the browser. SQLAlchemy stores player profiles, game saves, mission progress and ecosystem snapshots. `DATABASE_URL` selects SQLite or PostgreSQL. Ecosystem input is validated with Pydantic before deterministic advice is returned.
+The player controller is the only code that sets the player root's world position. Movement is camera-relative and normalizes diagonals. It uses acceleration/braking, axis-separated collision checks, terrain-mesh height sampling, a ±296 movement bound, sprint stamina, and edge-triggered jumping. Keyboard state is cleared on UI panels and focus/visibility loss. The astronaut uses the rigged asset's walk/run clips plus small procedural pose adjustments; hip horizontal animation tracks are stripped so the animation does not independently translate the player root.
+
+The world uses a 600 × 600 terrain with 240 × 240 subdivisions. Foundation pads are included in terrain generation for facilities and larger structures. Restoration recolors only vertices in the changed local area. Repeated vegetation/resource assets use instancing where the current implementation supports it.
+
+These are source-level descriptions, not claims of visual or performance verification. The most recent gameplay/browser session was the single authorized session documented in the project history; no browser or gameplay session was run after later source and repository changes.
+
+## Persistence and optional services
+
+The game writes the full local save to browser localStorage, autosaves during active play every five seconds, and saves after important events and page lifecycle events. Guest identifiers and optional remote persistence are attempted only for localhost or when `localStorage.lastbreath_api` is explicitly configured. Failures are caught; core game play does not depend on FastAPI or a database.
+
+The regular backend API uses deterministic ecosystem recommendations and optional SQL persistence. It does **not** load the trained ONNX model. The separate local AI service at `ai-service/` loads the included model with OpenVINO on CPU and serves `POST /api/ai/recommendations`. The browser requests that endpoint only when the player selects local analysis in the Ecosystem Advisor. Missing service/model status is surfaced rather than shown as AI output.
+
+## Service/data flow
 
 ```mermaid
-sequenceDiagram
-  participant G as Game client
-  participant A as FastAPI
-  participant D as SQL database
-  G->>G: Save to localStorage
-  G->>A: Create/reuse anonymous player
-  G->>A: PUT current game state
-  A->>D: Upsert save JSON
-  G->>A: POST ecosystem indicators (optional)
-  A->>D: Record ecosystem snapshot
-  A-->>G: Structured rule recommendations
+flowchart LR
+  Browser[Static Vite game] --> Local[Browser localStorage]
+  Browser -. optional localhost save .-> API[FastAPI game API]
+  API --> DB[(SQLite or PostgreSQL)]
+  Browser -. player-requested local advice .-> AIsvc[Local AI FastAPI]
+  AIsvc --> OV[OpenVINO CPU]
+  OV --> Model[Trained ONNX prototype]
 ```
 
-## Deliberate scope choice
+The public static frontend requires neither optional service. The AI prototype uses synthetic training labels and is not scientifically validated.
 
-Replacing this working prototype with React, TypeScript and Rapier before fixing its controller would discard inspected gameplay and add migration risk. The current static game and separate API are the stable hackathon deliverable. A future migration can split rendering, state, UI and physics into modules while preserving the acceptance behavior documented above.
+## Deployment
+
+Vercel should use `frontend/` as its project root, with `npm ci`, `npm run build`, and `dist` output. There are no client-side URL routes, so no SPA rewrite is required. The root `render.yaml` is an optional legacy backend blueprint and is not used by the Vercel frontend deployment.

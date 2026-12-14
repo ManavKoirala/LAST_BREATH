@@ -1,108 +1,232 @@
-# LAST BREATH: EARTH'S FINAL ECOSYSTEM
+# LAST BREATH — EARTH'S FINAL ECOSYSTEM
 
-A browser based third person restoration survival game set on Earth in 2085. Explore a damaged landscape, gather supplies, craft restoration equipment, repair a purifier, rescue wildlife, and watch the ecosystem respond to your work.
+**LAST BREATH** is a browser-based third-person exploration and ecosystem-restoration game built for **Intel Game for Good 2026, Track 3 — Humanity XP (Open Innovation)**. Set on a devastated Earth in 2085, it asks players to rebuild the conditions for life through exploration, resource gathering, restoration work, and wildlife recovery.
 
 > Humanity does not survive by conquering nature. Humanity survives by restoring it.
 
-## The problem and the game
+## About the game
 
-Environmental damage is often presented as a distant statistic. Last Breath turns restoration into a hands on loop: soil, water, pollution, vegetation and habitat affect the world and the wildlife that returns. The opening mission asks players to access a research terminal, gather wood, craft a shovel, and plant a first tree.
+In 2085, environmental collapse has left Earth’s remaining ecosystems fragmented and failing. You are an explorer returning to abandoned research sites to understand the damage and restore the systems that can support life. The world includes a 600 × 600 terrain, dunes, ridges, canyon country, facilities, wreck sites, water, vegetation, and wildlife.
 
-## Play
+The game’s focus is ecological restoration. Players collect materials, craft tools, repair water infrastructure, prepare soil, plant trees, treat injured wildlife, and create habitat. Missions and ecosystem indicators give context to this work.
 
-Run the static game from this directory (Node.js 20+):
+## What players do
 
-```powershell
-npm run dev
-```
+The implemented gameplay loop is:
 
-Open [http://localhost:4173](http://localhost:4173). The browser needs access to the Three.js CDN on first load. You can also host the repository root as a static site on Vercel. No build step is required for the preserved prototype.
+1. Explore the desert and locate research stations, resources, and restoration sites.
+2. Collect wood, stone, seeds, scrap, plastic, medicinal plants, and water.
+3. Use the workbench to craft restoration equipment.
+4. Restore soil, plant trees, remove waste, repair and use the purifier, and support wildlife.
+5. Follow mission objectives and watch ecosystem indicators respond to restoration progress.
+6. Use the world map to find discovered locations, then save locally and continue later.
 
-### Controls
+The game includes five mission chapters, inventory and crafting, restoration tools, planting, wildlife encounters, ecosystem indicators, a map, and browser-local saves. Settings include mouse sensitivity, graphics quality, and shadows. The game currently has no audio system.
+
+## Story and world
+
+The setting is an abandoned future Earth, not a separate alien world. Wind-worn desert, dry river country, eroded ridges, research facilities, wreckage, damaged water, and surviving vegetation describe a world under ecological stress. The player’s task is to re-establish the conditions that allow plants and wildlife to return.
+
+## Features
+
+- Third-person Three.js exploration with camera-relative WASD movement, sprinting, jumping, collision checks, and terrain-based grounding.
+- A 600 × 600 generated world with a 240 × 240 terrain grid, world boundary, rivers, ridges, facilities, ruins, wreckage, and points of interest.
+- Rigged spacesuit explorer with walk/run clips and a built-in fallback if the model fails to load.
+- Resource collection, inventory, six crafting recipes, equipment selection, and deployable wildlife shelter.
+- Soil restoration, tree planting, waste collection, water purification, injured-wildlife rescue, and ecosystem indicators.
+- Five progressive mission chapters, contextual hints, and location discovery.
+- World map with terrain derived from the playable world, discovered locations, zoom, and recenter controls.
+- Continuous six-minute day/night cycle.
+- LocalStorage save, Continue, five-second active-game autosave, and save feedback.
+- React interface using Tailwind CSS and Radix-based dialog, tab, form, and progress components.
+- Optional local ecosystem recommendation prototype using scikit-learn, ONNX, and OpenVINO CPU inference.
+
+Feature presence in source does not imply a full gameplay QA pass. The last authorized gameplay session verified only a limited set of core interactions. The source and deployment organization have changed since that session; those changes have not been browser/runtime tested.
+
+## Controls
 
 | Input | Action |
 | --- | --- |
-| WASD | Move relative to camera |
-| Mouse | Look; pointer lock is requested on click |
-| Right mouse drag or arrow keys | Accessible camera fallback |
-| Space | Jump once per press |
-| Shift | Sprint while held |
-| E | Interact |
-| Left click | Use equipped tool; first click may capture pointer |
-| 1–6 | Equip tool |
-| I / C / J / M | Inventory / workbench / missions / map |
-| Escape | Pause or close panel |
-| F3 | Toggle developer movement diagnostics |
+| **W / A / S / D** | Move relative to camera heading |
+| **Mouse movement** | Look while pointer is locked |
+| **Right mouse drag** | Look without pointer lock |
+| **Arrow keys** | Rotate the camera |
+| **Space** | Jump once per press |
+| **Shift** | Sprint while held |
+| **E** | Interact with a nearby object; plant when the planting prompt is active |
+| **Left click** | Request pointer lock when unlocked; use the equipped tool when locked |
+| **1–6** | Select an owned equipment slot |
+| **I** | Inventory and equipment |
+| **C** | Workbench and crafting |
+| **J** | Missions and objectives |
+| **M** | Open or close the map |
+| **Escape** | Pause, or close the current panel |
+| **F3** | Toggle movement diagnostics |
 
-New players start at the abandoned research base. Interact with the terminal, collect wood from dead trees, use the workbench, equip the shovel, and plant a seed in open ground. The cache and spring at base provide early supplies.
+### Beginner guide
 
-## Gameplay systems
+Start a new game from the title screen. At the abandoned base, use **E** at the research terminal to read the opening objective. Collect three wood and at least one stone, then use the workbench (**C**) to craft the restoration shovel. Collect seeds from seed pods or craft a tree planting kit. Equip the shovel with **2**, find the highlighted fertile soil, and press **E** to plant. Use **J** to review objectives and **M** to view the map. Progress saves on this device while playing and after important actions.
 
-- Instanced terrain props, a terrain height function, camera follow, collision checks and third person movement.
-- Resources, workbench recipes, restoration tools, soil patches, tree planting and growth, water purification, wildlife rescue and shelters.
-- Five progressive mission chapters, ecosystem indicators, a world map and local browser saves.
-- Restoration changes terrain color, plant cover, water color, atmosphere and wildlife population.
-- F3 reveals input, velocity, position, grounded state, movement state and timestep diagnostics.
+Starting a new game can replace an existing save and requires confirmation. Continue is disabled if the browser has no valid local save.
 
-## Stack and architecture
+## Technology stack
 
-The inspected project was a complete, self contained Three.js prototype in one HTML file. Keeping it as a directly playable browser game protects its existing systems and avoids a high risk rewrite during stabilization. The gameplay client therefore remains JavaScript and Three.js (r128) rather than being represented as a new React/TypeScript game. A FastAPI service with Pydantic, SQLAlchemy and SQLite/PostgreSQL support is included alongside it.
+- **Game:** JavaScript, Three.js r128, WebGL, HTML and CSS.
+- **Interface:** React 19, Vite 8, Tailwind CSS 4, Radix UI primitives, and Lucide icons.
+- **Optional backend:** Python, FastAPI, Pydantic, SQLAlchemy, SQLite or PostgreSQL.
+- **Optional local AI:** scikit-learn, ONNX, NumPy, and Intel OpenVINO CPU inference.
 
-```mermaid
-flowchart LR
-  Browser[Three.js game] -->|local save fallback| Local[Browser localStorage]
-  Browser -->|optional guest save and ecosystem request| API[FastAPI]
-  API --> DB[(SQLite local or PostgreSQL hosted)]
-  API --> Rules[Deterministic ecosystem advisor]
-  LocalAI[Optional local OpenVINO service] --> Rules
-  LocalAI -->|compatible ONNX model configured| OV[OpenVINO CPU inference]
-```
+The Three.js game loop and gameplay remain in `frontend/index.html`. The React interface is in `frontend/src/game-ui.jsx` and communicates with the game through `window.LBGame` and `window.LBUI`.
 
-See [architecture](docs/ARCHITECTURE.md), [AI integration](docs/AI_INTEGRATION.md), and [performance notes](docs/PERFORMANCE.md).
+## Ecosystem AI and Intel OpenVINO
 
-## Backend setup
+The optional Ecosystem Advisor ranks four possible restoration actions:
 
-Python 3.10+ is recommended. From the repository root:
+1. Water purification.
+2. Soil remediation.
+3. Vegetation restoration.
+4. Wildlife habitat restoration.
+
+When requested, the game sends soil health, water quality, pollution, biodiversity, a game-derived vegetation proxy, wildlife count, inventory, and progress to the separate local FastAPI service. OpenVINO loads the included ONNX model on **CPU** and returns class probabilities. The hosted browser game does not need this service, a hosted backend, cloud AI, or a database. If the local service or model is unavailable, the Advisor reports that instead of presenting deterministic fallback output as model inference.
+
+The included model is a small `StandardScaler` + `MLPClassifier` with 24 and 16 ReLU hidden units. It was trained on 8,000 reproducible synthetic ecosystem states (seed `20261215`) whose labels come from a transparent prioritization rubric. The model is a technical demonstration, not a scientifically validated ecological tool. Its confidence values are not calibrated ecological probabilities.
+
+| Evaluation | Result |
+| --- | ---: |
+| Training accuracy | 94.93% |
+| Held-out test accuracy | 93.95% |
+| Macro F1 | 89.63% |
+| Wildlife habitat class F1 | 73.33% |
+| ONNX model size | 3,361 bytes |
+
+Metrics are stored in `ai-service/models/training_metrics.json`. The dataset is generated in memory by `ai-service/train_model.py`; no unrelated or external dataset is required. Reproduce training and ONNX export only when needed:
 
 ```powershell
-py -m venv .venv
-.\.venv\Scripts\Activate.ps1
-pip install -r backend/requirements.txt
-cd backend
-uvicorn app.main:app --reload --port 8000
+Set-Location C:\Users\manav\OneDrive\Desktop\LAST-BREATH
+.\.venv\Scripts\python.exe ai-service\train_model.py
 ```
 
-The API creates its tables on startup. By default it uses SQLite at `backend/last_breath.db`. Copy `.env.example` to `.env` and configure `DATABASE_URL` for PostgreSQL and `CORS_ORIGINS` for the deployed frontend. The game keeps localStorage saves if the backend is unavailable. For local API persistence, the client tries `http://127.0.0.1:8000`; for a hosted API, set `localStorage.lastbreath_api` to its base URL in the browser console before playing.
+## Installation and local setup (Windows PowerShell)
 
-Endpoints include health, guest player creation, save/load, mission progress, ecosystem snapshots, and deterministic recommendations. Interactive API docs are at `/docs`.
+Clone the repository and install frontend dependencies:
 
-## AI and Intel technology
+```powershell
+git clone https://github.com/Sand3shh/-LAST-BREATH.git
+Set-Location .\-LAST-BREATH\frontend
+npm ci
+npm run dev
+```
 
-The Ecosystem Advisor uses a transparent deterministic fallback to prioritize water repair, soil restoration, pollution cleanup, planting and habitat. Its recovery outlook is labeled a scenario estimate, not an ecological forecast. The backend has a JSON input schema and returns structured recommendations. No trained model or accuracy claim is included.
+Open **http://127.0.0.1:4173**. The Vite server binds to loopback port 4173. To build and preview the static frontend:
 
-An optional local service in `ai-service/` uses OpenVINO on CPU when a compatible ONNX model is supplied. Without OpenVINO or a model, it reports that condition and returns deterministic rules. See the model input/output contract and limitations in [AI integration](docs/AI_INTEGRATION.md). The hosted game and backend do not require the local OpenVINO runtime.
+```powershell
+npm run build
+npm run preview
+```
 
-## Deploy
+### Optional local OpenVINO service
 
-- **Frontend:** import the repository into Vercel; the static root is configured by `vercel.json`. Set `localStorage.lastbreath_api` to the deployed backend URL for server saves.
-- **Backend:** deploy using `render.yaml`; set `DATABASE_URL` to a Neon PostgreSQL URL and `CORS_ORIGINS` to the exact frontend origin.
-- **Database:** SQLAlchemy initializes the current tables at startup. Use a managed PostgreSQL connection string for Neon. There are not yet versioned migrations.
-- **Secrets:** do not commit `.env` or database credentials.
+Use a separate PowerShell window from the repository root. Python 3.11 is recommended. The ONNX model is included, so retraining is not required to run inference.
 
-## Current limitations
+```powershell
+Set-Location C:\Users\manav\OneDrive\Desktop\LAST-BREATH
+py -3.11 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r ai-service\requirements.txt
+.\.venv\Scripts\python.exe -m uvicorn openvino_service:app --app-dir ai-service --host 127.0.0.1 --port 8010
+```
 
-- The original procedural block humanoid remains; a properly licensed rigged explorer and blended animations still need to be added.
-- The project is currently a single HTML Three.js client, not a Vite/React/TypeScript/Rapier rewrite. Collision and movement use a single custom controller; this preserves the playable foundation but is not a full physics engine.
-- The visible advisor currently uses deterministic client rules. Backend recommendations and guest saves are optional. The local OpenVINO service is a separate demonstrator and is not required for hosted play.
-- No compatible ONNX model is bundled. Model scores have no meaning until a model trained for the documented schema is supplied and validated.
-- Wildlife and some mission systems are procedural; later chapters are less polished than the opening restoration loop.
-- Three.js and the display font load from public CDNs. Offline hosting needs local copies of those assets.
-- No Intel or NVIDIA benchmark, deployment success, model accuracy or complete browser acceptance run is claimed here.
+Start the frontend separately using the commands above. In the game, open an interface panel, choose **Ecosystem advisor**, and select **Analyze ecosystem locally**. The API health endpoint is `http://127.0.0.1:8010/api/health`.
 
-## Repository contents
+Run the local AI tests without starting a server:
 
-- `index.html` — preserved and stabilized game prototype.
-- `last-breath-3d.original.html` — untouched backup of the supplied prototype.
-- `backend/` — FastAPI API and SQLAlchemy persistence.
-- `ai-service/` — optional local OpenVINO adapter and deterministic fallback.
-- `docs/` — architecture, AI, performance and demonstration notes.
+```powershell
+Set-Location C:\Users\manav\OneDrive\Desktop\LAST-BREATH\ai-service
+..\.venv\Scripts\python.exe -m unittest -v test_openvino_service.py
+```
+
+### Optional FastAPI game backend
+
+The separate `backend/` service provides optional guest saves, ecosystem snapshots, mission progress, and deterministic recommendations. The browser game uses localStorage as its primary save path; the backend is not required for core play or Vercel hosting. Its SQLAlchemy models create the configured tables at service startup. The default database is local SQLite; PostgreSQL can be configured with `DATABASE_URL`.
+
+```powershell
+Set-Location C:\Users\manav\OneDrive\Desktop\LAST-BREATH
+py -3.11 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r backend\requirements.txt
+Set-Location .\backend
+..\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --port 8000
+```
+
+The regular backend recommendation endpoint is deterministic. **It does not load or call the trained ONNX model.** The actual OpenVINO inference is in the separate `ai-service/` service.
+
+## Hosting on Vercel
+
+The public browser game is a static Vite frontend. The user can manually import the GitHub repository into Vercel and configure:
+
+| Vercel setting | Value |
+| --- | --- |
+| Root Directory | `frontend` |
+| Framework Preset | Vite |
+| Install Command | `npm ci` |
+| Build Command | `npm run build` |
+| Output Directory | `dist` |
+| Environment Variables | None required for core gameplay |
+
+The same build settings are recorded in `frontend/vercel.json`. No SPA rewrite is required because the app has no client-side URL routes. After Vercel finishes its build, it provides the public project URL. **No public deployment has been created by this project preparation.**
+
+The frontend’s optional guest-save code only selects a backend URL on localhost or when a player explicitly sets `localStorage.lastbreath_api`. On a hosted domain that setting is empty by default. Core gameplay and browser-local saves do not call FastAPI, a database, or cloud AI.
+
+The game loads Three.js r128 from cdnjs and Bricolage Grotesque from Google Fonts. Those two resources need network access; a system font is used if the web font cannot load. The GLTFLoader and astronaut model are bundled locally into the production output.
+
+## Save system
+
+Progress is stored in the browser’s localStorage. It is specific to that browser profile and device. Clearing site data can erase the save, and saves do not automatically transfer between browsers or devices. The optional backend is separate and is not needed for the public game.
+
+## Project architecture
+
+```text
+LAST-BREATH/
+├── frontend/
+│   ├── assets/                 # Astronaut GLB, GLTFLoader, asset license notes
+│   ├── src/                    # React interface, styles, Radix-based UI components
+│   ├── index.html              # Three.js world, game loop, controls and game/UI bridge
+│   ├── package.json            # Frontend scripts and dependencies
+│   ├── package-lock.json       # Reproducible npm dependency lockfile
+│   ├── vite.config.js          # Vite, Tailwind and local game asset bundling
+│   └── vercel.json             # Frontend build/output settings
+├── backend/                    # Optional FastAPI, schemas, SQLAlchemy models
+├── ai-service/                 # Optional local OpenVINO API, training code, ONNX, metrics and tests
+├── docs/                       # Architecture, AI, performance and demo documentation
+│   └── archive/                # Preserved original prototype and legacy server source
+├── backups/                    # Local phase backups; excluded from Git
+├── .env.example                # Example optional backend/local AI configuration
+├── .gitignore
+├── README.md
+└── render.yaml                 # Optional legacy backend deployment blueprint; not needed for Vercel
+```
+
+There is no separate `database/` directory: database tables are defined in `backend/app/models.py`. The browser game itself uses localStorage rather than a database.
+
+## Creators and credits
+
+The game menu credits the following creators. No individual roles are assigned here:
+
+**Manav Koirala · Sandesh Kunwar · Alan Basnet · Dhendup Norphel Sherpa**
+
+## Hackathon
+
+Developed for **Intel Game for Good 2026** — **Track 3: Humanity XP (Open Innovation)**. No award, finalist status, or endorsement is claimed.
+
+## Assets and acknowledgements
+
+- The rigged astronaut model is credited in `frontend/assets/ASSET_LICENSES.md` to Grab3D and marked CC0 1.0.
+- The Three.js r128 GLTFLoader is credited in that same file under the MIT License.
+- Three.js r128 itself is loaded from cdnjs at runtime.
+
+## Limitations and verification
+
+- AI labels and evaluation data are synthetic; the recommendation model is not scientifically validated.
+- The vegetation input is a game-derived proxy, not a direct measurement.
+- Saves are browser-local unless a player separately configures an optional backend.
+- Three.js and the web font load from external CDNs.
+- The only authorized gameplay/browser session was limited; movement, restoration, map, save, and visual behavior were not comprehensively tested. No browser/game session was run after the latest code and repository changes. A production build and in-process AI tests are not substitutes for visual gameplay verification.
+- No project-wide `LICENSE` file is present. The third-party asset licenses above apply only to those assets; no general reuse license for the project is implied.

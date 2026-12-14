@@ -6,6 +6,6 @@
 4. Access the research terminal and read the first objective.
 5. Collect wood, use the workbench and craft the restoration shovel.
 6. Find a seed pod, equip the shovel and plant on clear ground; show the local environment response.
-7. Open the Advisor and explain that recommendations are currently deterministic, with no bundled ML model.
-8. Optional: run the FastAPI service and demonstrate `/docs`, guest save, and `/api/ai/recommendations`.
-9. Optional Intel demonstration: run the local service and show fallback health when no compatible ONNX model is configured. Do not present fallback output as OpenVINO inference.
+7. Open Ecosystem advisor and select **Analyze ecosystem locally**; show the returned action and OpenVINO CPU status.
+8. Explain that the classifier was trained on synthetic labels and is a demonstration prototype, not scientifically validated guidance.
+9. If the AI service is unavailable, show the explicit unavailable message; do not describe deterministic fallback output as model inference.

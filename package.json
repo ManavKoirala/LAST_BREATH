@@ -1,8 +1,0 @@
-{
-  "name": "last-breath-ecosystem-game",
-  "private": true,
-  "type": "module",
-  "scripts": {
-    "dev": "node dev-server.mjs"
-  }
-}

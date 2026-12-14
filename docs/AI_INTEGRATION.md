@@ -1,35 +1,35 @@
-# AI integration
+# Local ecosystem AI prototype
 
-## Ecosystem Advisor
+## What it is
 
-Inputs are biodiversity, soil health, water quality, pollution, vegetation coverage, wildlife count, available resource counts and progress. Values are validated to a 0–100 range where appropriate. The deterministic fallback prioritizes:
+`ai-service/train_model.py` generates 8,000 reproducible synthetic ecosystem states (seed `20261215`), creates labels from a transparent prioritization rubric, trains a small `StandardScaler` + scikit-learn `MLPClassifier` (24 and 16 hidden units), exports its learned weights and scaling into a standard ONNX graph, and validates that OpenVINO compiles and executes it on CPU. The persisted held-out metrics are in `ai-service/models/training_metrics.json`.
 
-1. Purifier repair when water quality is below 45.
-2. Soil restoration below 35.
-3. Waste cleanup when pollution exceeds 45.
-4. Planting when vegetation coverage is below 25.
-5. Habitat when biodiversity is at least 45 but wildlife remains sparse.
+This is a genuine trained-model software demonstration. The labels and test data are synthetic, the model is not scientifically validated, and its class probabilities are not calibrated ecological confidence or forecasts.
 
-When no threshold applies, it recommends balanced restoration. The recovery value is an illustrative rule-based scenario estimate. It is not a forecast of real ecosystems and is not model output.
+## Setup and run
 
-## OpenVINO CPU adapter
-
-Run from the repository root after installing `ai-service/requirements.txt`:
+From the repository root in PowerShell (Python 3.11 recommended), install the AI dependencies and run the service:
 
 ```powershell
-py -m venv .venv-ai
-.\.venv-ai\Scripts\Activate.ps1
-pip install -r ai-service/requirements.txt
-$env:OPENVINO_MODEL='ai-service/models/ecosystem_advisor.onnx'
-uvicorn openvino_service:app --app-dir ai-service --host 127.0.0.1 --port 8010
+py -3.11 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r ai-service\requirements.txt
 ```
 
-`GET /api/health` reports whether OpenVINO loaded a model. `POST /api/ai/recommendations` accepts the same JSON state as the backend endpoint. The fallback works when OpenVINO or the model is absent; model load/inference errors are returned as status metadata and fall back to rules.
+The model is already included, so training is not part of normal setup. To reproduce training/export and regenerate the model and metrics, run `..venvScriptspython.exe ai-service	rain_model.py` from the repository root.
 
-### ONNX contract expected by the adapter
+In a second PowerShell window, from the repository root, start the local CPU inference API:
 
-- Input: one `float32` tensor shaped `[1,8]`: biodiversity, soil health, water quality, pollution, vegetation coverage, wildlife population, wood count, seed count.
-- Output: one `float32` tensor shaped `[1,6]`: scores for repair purifier, restore soil, collect waste, plant trees, build habitat, then a recovery scenario score.
-- The adapter chooses up to three actions with highest scores and reports inference time. It does not bundle or train a model. Scores should only be interpreted if a supplied model was trained and validated for this exact contract.
+```powershell
+.\.venv\Scripts\python.exe -m uvicorn openvino_service:app --app-dir ai-service --host 127.0.0.1 --port 8010
+```
 
-Hosted deployment uses the FastAPI deterministic fallback; it never depends on OpenVINO being installed on a player's computer.
+Start the game separately from `frontend/` with `npm ci` and `npm run dev`; the Vite URL is `http://127.0.0.1:4173`. The AI service is at `http://127.0.0.1:8010`. Open a game interface panel, choose **Ecosystem advisor**, then choose **Analyze ecosystem locally**. It sends current game indicators and inventory to `POST /api/ai/recommendations`; the UI displays the actual OpenVINO CPU result. `GET /api/health` reports whether the ONNX model loaded. No browser/game runtime verification is implied by the build or unit tests.
+
+## Model contract
+
+- Input: float32 `[batch, 9]`, ordered as soil health, water quality, pollution, biodiversity, vegetation coverage proxy, wildlife count, wood, seeds, and combined scrap/plastic.
+- Output: float32 `[batch, 4]` class probabilities in this order: water purification, soil remediation, vegetation restoration, wildlife habitat restoration.
+- OpenVINO target: `CPU`.
+- Missing/incompatible model: endpoint identifies deterministic fallback with `is_machine_learning: false`; the game UI reports that inference is unavailable instead of presenting fallback output as AI.
+
+The vegetation value is a game-derived proxy based on planted trees and restored soil, not a direct field measurement. The regular backend advisor remains deterministic and optional; the browser's explicit local AI button calls this separate localhost service.

@@ -1,0 +1,8 @@
+@import "tailwindcss";
+
+:root{font-family:'Bricolage Grotesque','Trebuchet MS',sans-serif;color-scheme:dark;font-synthesis:none;text-rendering:optimizeLegibility}
+*{box-sizing:border-box}
+html,body,#react-root{width:100%;height:100%;margin:0}
+body{overflow:hidden;background:#171a17;color:#ece6d3}
+button:focus-visible,input:focus-visible,[role=slider]:focus-visible{outline:2px solid #fcd34d;outline-offset:2px}
+.ui-scroll::-webkit-scrollbar{width:6px}.ui-scroll::-webkit-scrollbar-thumb{background:#ffffff28;border-radius:6px}
